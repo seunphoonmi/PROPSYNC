@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PropSync — Developer-Buyer Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #F7F6F2; --sidebar: #0F1923; --sidebar-hover: #1a2836;
+      --accent: #E8A020; --accent-light: #FFF3DC; --text: #1a1a1a;
+      --text-muted: #6b7280; --border: #E5E3DC; --white: #ffffff;
+      --green: #22c55e; --red: #ef4444; --card: #ffffff;
+      --font-display: 'Syne', sans-serif; --font-body: 'Outfit', sans-serif;
+    }
+    html, body, #root { height: 100%; }
+    body { font-family: var(--font-body); background: var(--bg); }
+    .app { font-family: var(--font-body); background: var(--bg); min-height: 100vh; display: flex; }
+    .role-screen { width: 100%; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--sidebar); background-image: radial-gradient(ellipse at 20% 50%, rgba(232,160,32,0.08) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(255,255,255,0.03) 0%, transparent 50%); }
+    .role-inner { text-align: center; max-width: 560px; padding: 40px 20px; }
+    .role-logo { font-family: var(--font-display); font-size: 36px; font-weight: 800; color: white; letter-spacing: -1px; margin-bottom: 8px; }
+    .role-logo span { color: var(--accent); }
+    .role-tagline { color: rgba(255,255,255,0.45); font-size: 14px; margin-bottom: 48px; letter-spacing: 0.5px; }
+    .role-label { color: rgba(255,255,255,0.3); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+    .role-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .role-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 28px 20px; cursor: pointer; transition: all 0.2s; text-align: left; }
+    .role-card:hover { background: rgba(232,160,32,0.12); border-color: var(--accent); transform: translateY(-2px); }
+    .role-card-icon { font-size: 28px; margin-bottom: 12px; }
+    .role-card-title { font-family: var(--font-display); color: white; font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .role-card-desc { color: rgba(255,255,255,0.4); font-size: 12.5px; line-height: 1.5; }
+    .sidebar { width: 240px; min-height: 100vh; background: var(--sidebar); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 10; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-logo-text { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: white; letter-spacing: -0.5px; }
+    .sidebar-logo-text span { color: var(--accent); }
+    .sidebar-role { font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 3px; }
+    .sidebar-nav { padding: 16px 12px; flex: 1; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; color: rgba(255,255,255,0.55); font-size: 13.5px; font-weight: 500; transition: all 0.15s; margin-bottom: 2px; }
+    .nav-item:hover { background: var(--sidebar-hover); color: white; }
+    .nav-item.active { background: rgba(232,160,32,0.15); color: var(--accent); }
+    .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+    .sidebar-bottom { padding: 16px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .switch-btn { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); padding: 9px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; font-family: var(--font-body); transition: all 0.15s; }
+    .switch-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+    .main { margin-left: 240px; flex: 1; min-height: 100vh; }
+    .topbar { background: white; border-bottom: 1px solid var(--border); padding: 0 28px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 5; }
+    .topbar-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: white; font-family: var(--font-display); }
+    .notif-btn { background: none; border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 16px; }
+    .content { padding: 28px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--card); border-radius: 14px; padding: 20px; border: 1px solid var(--border); }
+    .stat-label { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .stat-value { font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--text); }
+    .stat-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+    .stat-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-top: 6px; }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-red { background: #fee2e2; color: #dc2626; }
+    .badge-amber { background: var(--accent-light); color: #92400e; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .section-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--text); }
+    .btn-primary { background: var(--accent); color: white; border: none; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body); }
+    .btn-outline { background: none; border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 12.5px; cursor: pointer; font-family: var(--font-body); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .project-card { background: var(--card); border-radius: 14px; padding: 20px; border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; }
+    .project-card:hover { border-color: var(--accent); box-shadow: 0 4px 20px rgba(232,160,32,0.1); transform: translateY(-1px); }
+    .project-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .project-loc { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+    .progress-bar-wrap { background: #f0ede4; border-radius: 4px; height: 6px; margin-bottom: 8px; }
+    .progress-bar-fill { height: 6px; border-radius: 4px; background: var(--accent); }
+    .project-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); margin-top: 12px; }
+    .project-status { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .status-active { background: #dcfce7; color: #15803d; }
+    .status-completed { background: #dbeafe; color: #1d4ed8; }
+    .status-planning { background: #f3f4f6; color: #374151; }
+    .table-wrap { background: white; border-radius: 14px; border: 1px solid var(--border); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: #fafaf8; border-bottom: 1px solid var(--border); }
+    th { padding: 12px 16px; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; text-align: left; }
+    td { padding: 14px 16px; font-size: 13.5px; color: var(--text); border-bottom: 1px solid #f5f4ef; }
+    tr:last-child td { border-bottom: none; }
+    .buyer-name { font-weight: 600; }
+    .buyer-unit { background: var(--accent-light); color: #92400e; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600; }
+    .payment-status { padding: 3px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 600; display: inline-block; }
+    .ps-current { background: #dcfce7; color: #15803d; }
+    .ps-due { background: #fef3c7; color: #d97706; }
+    .ps-overdue { background: #fee2e2; color: #dc2626; }
+    .updates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .update-card { background: white; border-radius: 14px; border: 1px solid var(--border); overflow: hidden; }
+    .update-img { height: 140px; background: linear-gradient(135deg, #1a2836, #2d4a5e); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+    .update-body { padding: 14px 16px; }
+    .update-project { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+    .update-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .update-text { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+    .update-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .update-date { font-size: 11px; color: var(--text-muted); }
+    .milestone-tag { background: var(--accent-light); color: #92400e; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+    .property-hero { background: var(--sidebar); border-radius: 16px; padding: 28px; background-image: radial-gradient(ellipse at 80% 0%, rgba(232,160,32,0.15) 0%, transparent 60%); margin-bottom: 24px; color: white; }
+    .property-label { font-size: 11px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+    .property-name { font-family: var(--font-display); font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .property-loc { color: rgba(255,255,255,0.5); font-size: 13.5px; margin-bottom: 20px; }
+    .property-tags { display: flex; gap: 10px; flex-wrap: wrap; }
+    .prop-tag { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 8px; font-size: 12.5px; color: rgba(255,255,255,0.7); }
+    .prop-tag span { color: white; font-weight: 600; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .balance-card { background: white; border-radius: 14px; border: 1px solid var(--border); padding: 20px; }
+    .payment-timeline { background: white; border-radius: 14px; border: 1px solid var(--border); padding: 20px; }
+    .timeline-item { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid #f5f4ef; }
+    .timeline-item:last-child { border-bottom: none; }
+    .timeline-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+    .dot-paid { background: var(--green); }
+    .dot-upcoming { background: var(--accent); }
+    .dot-pending { background: #d1d5db; }
+    .timeline-info { flex: 1; }
+    .timeline-label { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .timeline-date { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+    .timeline-amount { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--text); }
+    .progress-feed { background: white; border-radius: 14px; border: 1px solid var(--border); padding: 20px; }
+    .feed-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #f5f4ef; }
+    .feed-item:last-child { border-bottom: none; }
+    .feed-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-light); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .feed-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .feed-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+    .feed-date { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+    .post-form { background: white; border-radius: 14px; border: 1px solid var(--border); padding: 20px; margin-bottom: 24px; }
+    .form-row { margin-bottom: 14px; }
+    .form-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; display: block; }
+    .form-input { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; font-family: var(--font-body); color: var(--text); background: var(--bg); }
+    .form-input:focus { outline: none; border-color: var(--accent); }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+    const PROJECTS = [
+      { id: 1, name: "Emerald Gardens Phase 2", location: "Lekki Phase 1, Lagos", totalUnits: 48, soldUnits: 31, completion: 65, expectedCompletion: "Q4 2026", status: "active" },
+      { id: 2, name: "Sunrise Court", location: "Lokogoma, Abuja", totalUnits: 24, soldUnits: 24, completion: 100, expectedCompletion: "Delivered", status: "completed" },
+      { id: 3, name: "Golden View Estate", location: "Sangotedo, Lagos", totalUnits: 60, soldUnits: 12, completion: 20, expectedCompletion: "Q2 2027", status: "planning" },
+    ];
+
+    const BUYERS = [
+      { id: 1, name: "Adaeze Okonkwo", unit: "Block A, Unit 12", paid: "₦8,500,000", outstanding: "₦3,500,000", status: "current", phone: "0812 345 6789" },
+      { id: 2, name: "Tunde Fashola-Bello", unit: "Block B, Unit 3", paid: "₦5,200,000", outstanding: "₦6,800,000", status: "due", phone: "0803 456 7890" },
+      { id: 3, name: "Chisom Nwosu", unit: "Block A, Unit 7", paid: "₦12,000,000", outstanding: "₦0", status: "current", phone: "0905 567 8901" },
+      { id: 4, name: "Emeka Eze", unit: "Block C, Unit 2", paid: "₦3,100,000", outstanding: "₦8,900,000", status: "overdue", phone: "0814 678 9012" },
+      { id: 5, name: "Folake Adeyemi", unit: "Block B, Unit 9", paid: "₦7,000,000", outstanding: "₦5,000,000", status: "current", phone: "0701 789 0123" },
+    ];
+
+    const UPDATES = [
+      { id: 1, project: "Emerald Gardens Phase 2", title: "Ground floor columns completed — Block A", text: "All 12 ground-floor reinforced columns for Block A have been cast and cured. Moving to first-floor slab next week.", date: "Apr 15, 2026", milestone: "Structural", emoji: "🏗️" },
+      { id: 2, project: "Emerald Gardens Phase 2", title: "Site drainage and perimeter fencing done", text: "External drainage channels fully laid and tested. Perimeter block fence completed on north and west sides.", date: "Apr 8, 2026", milestone: "Civil Works", emoji: "🧱" },
+      { id: 3, project: "Golden View Estate", title: "Site clearing and levelling 100% complete", text: "The 3-acre site has been fully cleared and levelled. Soil test results approved by supervising engineer.", date: "Apr 2, 2026", milestone: "Site Prep", emoji: "🌍" },
+      { id: 4, project: "Emerald Gardens Phase 2", title: "Roofing materials delivered on-site", text: "120 bundles of Decra stone-coated roofing sheets now on-site and secured. Roofing schedule begins Q3 2026.", date: "Mar 28, 2026", milestone: "Materials", emoji: "📦" },
+    ];
+
+    const BUYER_PAYMENTS = [
+      { label: "Initial Deposit (25%)", date: "Nov 5, 2025", amount: "₦3,000,000", status: "paid" },
+      { label: "2nd Instalment (25%)", date: "Feb 1, 2026", amount: "₦3,000,000", status: "paid" },
+      { label: "3rd Instalment (25%)", date: "May 1, 2026", amount: "₦3,000,000", status: "upcoming" },
+      { label: "Final Balance (25%)", date: "Aug 1, 2026", amount: "₦3,000,000", status: "pending" },
+    ];
+
+    const BUYER_FEED = [
+      { title: "Your block slab is being cast this week", desc: "Block A first-floor slab casting begins Monday April 22. Your unit is in Block A — this is a major milestone!", date: "Apr 15, 2026", emoji: "🏗️" },
+      { title: "Site visit day: Saturday April 26", desc: "Buyers are invited for an optional site inspection. 9am – 12pm. Confirm via WhatsApp if attending.", date: "Apr 14, 2026", emoji: "📅" },
+      { title: "Foundation for Block A is complete", desc: "Structural foundation for your block passed independent inspection. 100% complete.", date: "Mar 20, 2026", emoji: "✅" },
+      { title: "Your allocation letter is ready", desc: "Your formal allocation letter for Block A, Unit 12 has been signed and uploaded to your documents.", date: "Nov 10, 2025", emoji: "📄" },
+    ];
+
+    function RoleScreen({ onSelect }) {
+      return (
+        <div className="role-screen">
+          <div className="role-inner">
+            <div className="role-logo">Prop<span>Sync</span></div>
+            <div className="role-tagline">Real estate clarity — from first payment to final handover</div>
+            <div className="role-label">Sign in as</div>
+            <div className="role-cards">
+              <div className="role-card" onClick={() => onSelect("developer")}>
+                <div className="role-card-icon">🏢</div>
+                <div className="role-card-title">Developer</div>
+                <div className="role-card-desc">Manage projects, track payments, and post updates for all your buyers.</div>
+              </div>
+              <div className="role-card" onClick={() => onSelect("buyer")}>
+                <div className="role-card-icon">🏠</div>
+                <div className="role-card-title">Buyer</div>
+                <div className="role-card-desc">View your unit, payment schedule, and live construction updates.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function Sidebar({ role, activeTab, setActiveTab, onSwitch }) {
+      const devNav = [
+        { id: "overview", label: "Overview", icon: "⬛" },
+        { id: "projects", label: "Projects", icon: "🏘️" },
+        { id: "buyers", label: "Buyers", icon: "👥" },
+        { id: "updates", label: "Progress Updates", icon: "📸" },
+        { id: "documents", label: "Documents", icon: "📁" },
+      ];
+      const buyerNav = [
+        { id: "my-property", label: "My Property", icon: "🏠" },
+        { id: "payments", label: "Payments", icon: "💳" },
+        { id: "progress", label: "Progress Feed", icon: "📸" },
+        { id: "documents", label: "Documents", icon: "📁" },
+        { id: "support", label: "Support", icon: "💬" },
+      ];
+      const nav = role === "developer" ? devNav : buyerNav;
+      return (
+        <div className="sidebar">
+          <div className="sidebar-logo">
+            <div className="sidebar-logo-text">Prop<span>Sync</span></div>
+            <div className="sidebar-role">{role === "developer" ? "Developer Portal" : "Buyer Portal"}</div>
+          </div>
+          <div className="sidebar-nav">
+            {nav.map(item => (
+              <div key={item.id} className={"nav-item" + (activeTab === item.id ? " active" : "")} onClick={() => setActiveTab(item.id)}>
+                <span className="icon">{item.icon}</span> {item.label}
+              </div>
+            ))}
+          </div>
+          <div className="sidebar-bottom">
+            <button className="switch-btn" onClick={onSwitch}>↩ Switch Role</button>
+          </div>
+        </div>
+      );
+    }
+
+    function Topbar({ title, role }) {
+      return (
+        <div className="topbar">
+          <div className="topbar-title">{title}</div>
+          <div className="topbar-right">
+            <button className="notif-btn">🔔</button>
+            <div className="avatar">{role === "developer" ? "TE" : "AO"}</div>
+          </div>
+        </div>
+      );
+    }
+
+    function DevOverview({ setTab }) {
+      return (
+        <div className="content">
+          <div className="stats-grid">
+            {[
+              { label: "Active Projects", value: "3", sub: "1 completed", badge: null },
+              { label: "Total Buyers", value: "67", sub: "Across all projects", badge: "badge-green", badgeText: "↑ 8 new" },
+              { label: "Payments Due", value: "₦14.2M", sub: "Next 30 days", badge: "badge-amber", badgeText: "⚠ Action needed" },
+              { label: "Overdue Accounts", value: "4", sub: "Needs follow-up", badge: "badge-red", badgeText: "! Follow up" },
+            ].map((s, i) => (
+              <div className="stat-card" key={i}>
+                <div className="stat-label">{s.label}</div>
+                <div className="stat-value">{s.value}</div>
+                <div className="stat-sub">{s.sub}</div>
+                {s.badge && <div className={"stat-badge " + s.badge}>{s.badgeText}</div>}
+              </div>
+            ))}
+          </div>
+          <div className="section-header">
+            <div className="section-title">Your Projects</div>
+            <button className="btn-primary" onClick={() => setTab("projects")}>View All</button>
+          </div>
+          <div className="projects-grid">
+            {PROJECTS.map(p => (
+              <div className="project-card" key={p.id}>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:4 }}>
+                  <div className="project-name">{p.name}</div>
+                  <span className={"project-status status-" + p.status}>{p.status}</span>
+                </div>
+                <div className="project-loc">📍 {p.location}</div>
+                <div className="progress-bar-wrap"><div className="progress-bar-fill" style={{ width: p.completion + "%" }} /></div>
+                <div style={{ fontSize:11.5, color:"var(--text-muted)", marginBottom:4 }}>{p.completion}% complete</div>
+                <div className="project-meta">
+                  <span>{p.soldUnits}/{p.totalUnits} units sold</span>
+                  <span>{p.expectedCompletion}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop:28 }}>
+            <div className="section-header"><div className="section-title">Recent Updates</div></div>
+            <div className="updates-grid">
+              {UPDATES.slice(0,2).map(u => (
+                <div className="update-card" key={u.id}>
+                  <div className="update-img">{u.emoji}</div>
+                  <div className="update-body">
+                    <div className="update-project">{u.project}</div>
+                    <div className="update-title">{u.title}</div>
+                    <div className="update-text">{u.text}</div>
+                    <div className="update-footer">
+                      <div className="update-date">{u.date}</div>
+                      <div className="milestone-tag">{u.milestone}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function DevProjects() {
+      return (
+        <div className="content">
+          <div className="section-header">
+            <div className="section-title">All Projects</div>
+            <button className="btn-primary">+ New Project</button>
+          </div>
+          <div className="projects-grid">
+            {PROJECTS.map(p => (
+              <div className="project-card" key={p.id}>
+                <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
+                  <div className="project-name">{p.name}</div>
+                  <span className={"project-status status-" + p.status}>{p.status}</span>
+                </div>
+                <div className="project-loc">📍 {p.location}</div>
+                <div className="progress-bar-wrap"><div className="progress-bar-fill" style={{ width: p.completion+"%" }} /></div>
+                <div style={{ fontSize:11.5, color:"var(--text-muted)", marginBottom:8 }}>{p.completion}% complete</div>
+                <div className="project-meta">
+                  <span>{p.soldUnits}/{p.totalUnits} units sold</span>
+                  <span>📅 {p.expectedCompletion}</span>
+                </div>
+                <div style={{ marginTop:14, display:"flex", gap:8 }}>
+                  <button className="btn-primary" style={{ fontSize:12, padding:"7px 14px" }}>View Buyers</button>
+                  <button className="btn-outline" style={{ fontSize:12 }}>Post Update</button>
+                </div>
+              </div>
+            ))}
+            <div className="project-card" style={{ border:"2px dashed var(--border)", display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column", gap:8, minHeight:180 }}>
+              <div style={{ fontSize:28, color:"var(--text-muted)" }}>+</div>
+              <div style={{ fontSize:13, color:"var(--text-muted)", fontWeight:600 }}>Add New Project</div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function DevBuyers() {
+      const [filter, setFilter] = useState("all");
+      const filtered = filter === "all" ? BUYERS : BUYERS.filter(b => b.status === filter);
+      return (
+        <div className="content">
+          <div className="section-header">
+            <div className="section-title">Buyers — Emerald Gardens Phase 2</div>
+            <button className="btn-primary">+ Add Buyer</button>
+          </div>
+          <div style={{ display:"flex", gap:8, marginBottom:16 }}>
+            {["all","current","due","overdue"].map(f => (
+              <button key={f} className={filter===f ? "btn-primary" : "btn-outline"} style={{ fontSize:12, padding:"7px 14px", textTransform:"capitalize" }} onClick={() => setFilter(f)}>
+                {f === "all" ? "All Buyers" : f}
+              </button>
+            ))}
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Buyer</th><th>Unit</th><th>Amount Paid</th><th>Outstanding</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                {filtered.map(b => (
+                  <tr key={b.id}>
+                    <td><div className="buyer-name">{b.name}</div><div style={{ fontSize:11.5, color:"var(--text-muted)" }}>{b.phone}</div></td>
+                    <td><span className="buyer-unit">{b.unit}</span></td>
+                    <td style={{ fontWeight:600 }}>{b.paid}</td>
+                    <td style={{ color: b.outstanding==="₦0" ? "var(--green)" : "var(--text)" }}>{b.outstanding}</td>
+                    <td><span className={"payment-status ps-" + b.status}>{b.status}</span></td>
+                    <td><button className="btn-outline" style={{ fontSize:11.5 }}>Send Reminder</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    function DevUpdates() {
+      const [posted, setPosted] = useState(false);
+      const [title, setTitle] = useState("");
+      const [text, setText] = useState("");
+      const [project, setProject] = useState("Emerald Gardens Phase 2");
+      const [milestone, setMilestone] = useState("");
+      const handlePost = () => {
+        if (title && text) {
+          setPosted(true);
+          setTimeout(() => setPosted(false), 3000);
+          setTitle(""); setText(""); setMilestone("");
+        }
+      };
+      return (
+        <div className="content">
+          <div className="section-header"><div className="section-title">Post Construction Update</div></div>
+          <div className="post-form">
+            <div className="form-row-2">
+              <div className="form-row" style={{ margin:0 }}>
+                <label className="form-label">Project</label>
+                <select className="form-input" value={project} onChange={e => setProject(e.target.value)}>
+                  {PROJECTS.map(p => <option key={p.id}>{p.name}</option>)}
+                </select>
+              </div>
+              <div className="form-row" style={{ margin:0 }}>
+                <label className="form-label">Milestone Tag</label>
+                <select className="form-input" value={milestone} onChange={e => setMilestone(e.target.value)}>
+                  <option value="">Select tag...</option>
+                  {["Site Prep","Foundation","Structural","Roofing","Finishing","Materials","Civil Works","Handover"].map(m => <option key={m}>{m}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="form-row" style={{ marginTop:12 }}>
+              <label className="form-label">Update Title</label>
+              <input className="form-input" placeholder="e.g. Ground floor columns completed — Block A" value={title} onChange={e => setTitle(e.target.value)} />
+            </div>
+            <div className="form-row">
+              <label className="form-label">Details</label>
+              <textarea className="form-input" rows={3} placeholder="Describe the progress in detail..." value={text} onChange={e => setText(e.target.value)} style={{ resize:"vertical" }} />
+            </div>
+            <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+              <button className="btn-primary" onClick={handlePost}>📤 Post to All Buyers</button>
+              <button className="btn-outline">📷 Attach Photo</button>
+              {posted && <span style={{ color:"var(--green)", fontSize:13, fontWeight:600 }}>✓ Update posted to 31 buyers!</span>}
+            </div>
+          </div>
+          <div className="section-header"><div className="section-title">Previous Updates</div></div>
+          <div className="updates-grid">
+            {UPDATES.map(u => (
+              <div className="update-card" key={u.id}>
+                <div className="update-img">{u.emoji}</div>
+                <div className="update-body">
+                  <div className="update-project">{u.project}</div>
+                  <div className="update-title">{u.title}</div>
+                  <div className="update-text">{u.text}</div>
+                  <div className="update-footer">
+                    <div className="update-date">{u.date}</div>
+                    <div className="milestone-tag">{u.milestone}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function DocsPage({ role }) {
+      const docs = [
+        { name: "Allocation Letter — Block A, Unit 12.pdf", size: "284 KB", date: "Nov 10, 2025", icon: "📄" },
+        { name: "Payment Receipt — 2nd Instalment.pdf", size: "156 KB", date: "Feb 3, 2026", icon: "🧾" },
+        { name: "Site Plan — Emerald Gardens Phase 2.pdf", size: "1.2 MB", date: "Oct 5, 2025", icon: "🗺️" },
+        { name: "Contract of Sale — Signed Copy.pdf", size: "890 KB", date: "Oct 20, 2025", icon: "📝" },
+      ];
+      return (
+        <div className="content">
+          <div className="section-header">
+            <div className="section-title">Documents</div>
+            {role === "developer" && <button className="btn-primary">+ Upload Document</button>}
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Document</th><th>Size</th><th>Uploaded</th><th></th></tr></thead>
+              <tbody>
+                {docs.map((d,i) => (
+                  <tr key={i}>
+                    <td><span style={{ marginRight:8 }}>{d.icon}</span>{d.name}</td>
+                    <td style={{ color:"var(--text-muted)" }}>{d.size}</td>
+                    <td style={{ color:"var(--text-muted)" }}>{d.date}</td>
+                    <td><button className="btn-outline" style={{ fontSize:11.5 }}>Download</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    function BuyerProperty() {
+      return (
+        <div className="content">
+          <div className="property-hero">
+            <div className="property-label">Your Property</div>
+            <div className="property-name">Emerald Gardens Phase 2</div>
+            <div className="property-loc">📍 Lekki Phase 1, Lagos — Block A, Unit 12</div>
+            <div className="property-tags">
+              <div className="prop-tag">Unit Type: <span>3-Bedroom Apartment</span></div>
+              <div className="prop-tag">Plot Size: <span>98 sqm</span></div>
+              <div className="prop-tag">Est. Delivery: <span>Q4 2026</span></div>
+              <div className="prop-tag">Completion: <span>65%</span></div>
+            </div>
+          </div>
+          <div className="two-col">
+            <div className="balance-card">
+              <div className="stat-label">Amount Paid</div>
+              <div className="stat-value" style={{ color:"var(--green)" }}>₦6,000,000</div>
+              <div className="stat-sub">50% of total purchase price</div>
+              <div style={{ marginTop:12 }}>
+                <div className="progress-bar-wrap" style={{ height:8 }}>
+                  <div className="progress-bar-fill" style={{ width:"50%", background:"var(--green)" }} />
+                </div>
+              </div>
+            </div>
+            <div className="balance-card">
+              <div className="stat-label">Outstanding Balance</div>
+              <div className="stat-value" style={{ color:"var(--accent)" }}>₦6,000,000</div>
+              <div className="stat-sub">Next payment due: May 1, 2026</div>
+              <div style={{ marginTop:12 }}>
+                <div className="stat-badge badge-amber">⏳ 10 days away</div>
+              </div>
+            </div>
+          </div>
+          <div style={{ marginTop:20 }}>
+            <div style={{ background:"white", borderRadius:14, border:"1px solid var(--border)", padding:20 }}>
+              <div className="stat-label" style={{ marginBottom:12 }}>Construction Progress</div>
+              <div className="progress-bar-wrap" style={{ height:10, marginBottom:8 }}><div className="progress-bar-fill" style={{ width:"65%" }} /></div>
+              <div style={{ display:"flex", justifyContent:"space-between", fontSize:12.5, color:"var(--text-muted)" }}>
+                <span>65% complete</span><span>Est. Q4 2026</span>
+              </div>
+              <div style={{ marginTop:16, display:"flex", gap:12 }}>
+                {[["Site Prep",true],["Foundation",true],["Structural",true],["Roofing",false],["Finishing",false]].map(([s,done]) => (
+                  <div key={s} style={{ textAlign:"center", flex:1 }}>
+                    <div style={{ fontSize:18, marginBottom:4 }}>{done ? "✅" : "⬜"}</div>
+                    <div style={{ fontSize:10.5, color: done ? "var(--green)" : "var(--text-muted)", fontWeight:600 }}>{s}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function BuyerPayments() {
+      return (
+        <div className="content">
+          <div className="section-header"><div className="section-title">Payment Schedule</div></div>
+          <div className="two-col">
+            <div>
+              <div className="stat-label" style={{ marginBottom:12 }}>Instalment Timeline</div>
+              <div className="payment-timeline">
+                {BUYER_PAYMENTS.map((p,i) => (
+                  <div className="timeline-item" key={i}>
+                    <div className={"timeline-dot dot-" + p.status} />
+                    <div className="timeline-info">
+                      <div className="timeline-label">{p.label}</div>
+                      <div className="timeline-date">{p.status==="paid" ? "✓ Paid on "+p.date : p.status==="upcoming" ? "Due: "+p.date : "Scheduled: "+p.date}</div>
+                    </div>
+                    <div>
+                      <div className="timeline-amount">{p.amount}</div>
+                      {p.status==="upcoming" && <div className="stat-badge badge-amber" style={{ fontSize:10, marginTop:2 }}>Upcoming</div>}
+                      {p.status==="paid" && <div className="stat-badge badge-green" style={{ fontSize:10, marginTop:2 }}>Paid</div>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div className="stat-label" style={{ marginBottom:12 }}>Summary</div>
+              <div className="balance-card" style={{ marginBottom:12 }}>
+                <div className="stat-label">Total Purchase Price</div>
+                <div className="stat-value">₦12,000,000</div>
+              </div>
+              <div className="balance-card" style={{ marginBottom:12 }}>
+                <div className="stat-label">Amount Paid</div>
+                <div className="stat-value" style={{ color:"var(--green)" }}>₦6,000,000</div>
+              </div>
+              <div className="balance-card">
+                <div className="stat-label">Remaining Balance</div>
+                <div className="stat-value" style={{ color:"var(--accent)" }}>₦6,000,000</div>
+                <div style={{ marginTop:12 }}>
+                  <button className="btn-primary" style={{ width:"100%" }}>Make a Payment</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function BuyerProgress() {
+      return (
+        <div className="content">
+          <div className="section-header"><div className="section-title">Construction Progress Feed</div></div>
+          <div className="progress-feed">
+            {BUYER_FEED.map((f,i) => (
+              <div className="feed-item" key={i}>
+                <div className="feed-icon">{f.emoji}</div>
+                <div>
+                  <div className="feed-title">{f.title}</div>
+                  <div className="feed-desc">{f.desc}</div>
+                  <div className="feed-date">{f.date}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function SupportPage() {
+      return (
+        <div className="content">
+          <div className="section-header"><div className="section-title">Support & Requests</div></div>
+          <div className="post-form">
+            <div className="form-row">
+              <label className="form-label">Request Type</label>
+              <select className="form-input">
+                <option>Document Request</option>
+                <option>Payment Enquiry</option>
+                <option>Construction Update</option>
+                <option>Change Request</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div className="form-row">
+              <label className="form-label">Message</label>
+              <textarea className="form-input" rows={4} placeholder="Describe your request or question..." style={{ resize:"vertical" }} />
+            </div>
+            <button className="btn-primary">Submit Request</button>
+          </div>
+          <div className="section-header" style={{ marginTop:8 }}><div className="section-title">Previous Requests</div></div>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Request</th><th>Type</th><th>Date</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Please send updated payment receipt for Feb instalment</td>
+                  <td>Document Request</td><td>Apr 3, 2026</td>
+                  <td><span className="payment-status ps-current">Resolved</span></td>
+                </tr>
+                <tr>
+                  <td>When will Block A slab casting begin?</td>
+                  <td>Construction Update</td><td>Mar 28, 2026</td>
+                  <td><span className="payment-status ps-current">Resolved</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    const DEV_TITLES = { overview:"Dashboard", projects:"Projects", buyers:"Buyer Management", updates:"Progress Updates", documents:"Documents" };
+    const BUYER_TITLES = { "my-property":"My Property", payments:"Payments", progress:"Progress Feed", documents:"Documents", support:"Support" };
+
+    function App() {
+      const [role, setRole] = useState(null);
+      const [tab, setTab] = useState(null);
+      const handleRole = (r) => { setRole(r); setTab(r==="developer" ? "overview" : "my-property"); };
+      const handleSwitch = () => { setRole(null); setTab(null); };
+      if (!role) return <RoleScreen onSelect={handleRole} />;
+      const titles = role === "developer" ? DEV_TITLES : BUYER_TITLES;
+      return (
+        <div className="app">
+          <Sidebar role={role} activeTab={tab} setActiveTab={setTab} onSwitch={handleSwitch} />
+          <div className="main">
+            <Topbar title={titles[tab] || ""} role={role} />
+            {role === "developer" && (
+              <>
+                {tab==="overview" && <DevOverview setTab={setTab} />}
+                {tab==="projects" && <DevProjects />}
+                {tab==="buyers" && <DevBuyers />}
+                {tab==="updates" && <DevUpdates />}
+                {tab==="documents" && <DocsPage role="developer" />}
+              </>
+            )}
+            {role === "buyer" && (
+              <>
+                {tab==="my-property" && <BuyerProperty />}
+                {tab==="payments" && <BuyerPayments />}
+                {tab==="progress" && <BuyerProgress />}
+                {tab==="documents" && <DocsPage role="buyer" />}
+                {tab==="support" && <SupportPage />}
+              </>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
